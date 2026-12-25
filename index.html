@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YOUTUBER VOTE — народная премия</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <span class="logo">🏆</span>
+      <h1>YOUTUBER <span class="brand-accent">VOTE</span></h1>
+    </div>
+
+    <div class="header-actions">
+      <a href="rating.html" class="btn btn-ghost">📊 Результаты</a>
+      <a href="hall.html" class="btn btn-ghost">🏆 Зал славы</a>
+      <div class="notification-wrap">
+        <button id="notificationBtn" class="icon-btn notification-btn" type="button" aria-label="Уведомления" title="Уведомления">🔔<span id="notificationCount" class="notification-count hidden">0</span></button>
+        <div id="notificationPanel" class="notification-panel hidden">
+          <div class="notification-head"><strong>Уведомления</strong><button id="clearNotificationsBtn" class="text-button" type="button">Очистить</button></div>
+          <div id="notificationList" class="notification-list"></div>
+        </div>
+      </div>
+      <select id="paletteSelect" class="palette-select" aria-label="Цветовая тема" title="Цветовая тема">
+        <option value="violet-green">💜💚 Neon</option><option value="ocean">🌊 Ocean</option><option value="emerald">🌿 Emerald</option><option value="gold">✨ Gold</option>
+      </select>
+      <button id="themeBtn" class="icon-btn" title="Сменить светлую/тёмную тему">☀️</button>
+
+      <div id="userBox" class="user-box hidden">
+        <span id="userAvatar"></span>
+        <span id="userName" class="user-name"></span>
+        <button id="logoutBtn" class="btn btn-light btn-small">Выйти</button>
+      </div>
+
+      <button id="authBtn" class="btn btn-light">Войти / Регистрация</button>
+      <button id="adminBtn" class="btn btn-ghost">Админ</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="hero-kicker"><span class="live-dot"></span> COMMUNITY AWARDS · 2026</div>
+        <h2>Твой голос.<br><span>Твои любимые авторы.</span></h2>
+        <p>Выбирай лучших создателей контента. Поддержи тех, кто действительно заслуживает признания сообщества.</p>
+        <div class="hero-actions"><a href="#myBallot" class="btn hero-btn">Начать голосование <span>↗</span></a><span class="hero-note">Честный выбор сообщества</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="award-glow"></div><div class="award-medal"><span class="medal-star">✦</span><strong>№1</strong><small>YOUR<br>CHOICE</small></div>
+        <span class="float-tag tag-top">✦ COMMUNITY</span><span class="float-tag tag-bottom">VOTE YOUR FAVOURITE</span>
+      </div>
+      <div class="hero-bottom"><span>01 / ВЫБИРАЙ</span><span>02 / ГОЛОСУЙ</span><span>03 / ВЛИЯЙ НА ИТОГ</span></div>
+    </section>
+    <section class="countdown-panel panel" aria-live="polite">
+      <div class="countdown-copy"><span class="section-kicker">ФИНАЛ ПРЕМИИ</span><h2 id="countdownTitle">Обратный отсчёт</h2><p id="countdownCaption">Администратор ещё не назначил дату завершения голосования.</p></div>
+      <div id="countdownDigits" class="countdown-digits"><div><strong>—</strong><small>ДНЕЙ</small></div><div><strong>—</strong><small>ЧАСОВ</small></div><div><strong>—</strong><small>МИНУТ</small></div><div><strong>—</strong><small>СЕКУНД</small></div></div>
+    </section>
+    <section id="myBallot" class="ballot panel"><div class="ballot-heading"><div><span class="section-kicker">ТВОЁ УЧАСТИЕ</span><h2>Мой бюллетень</h2></div><div id="ballotCount" class="ballot-count">0 из 0</div></div><div class="progress-track"><div id="ballotProgress" class="progress-fill"></div></div><p id="ballotHint" class="ballot-hint">Войди в аккаунт, чтобы сохранять свои голоса.</p><div id="ballotItems" class="ballot-items"></div></section>
+    <!-- Вход админа -->
+    <form id="loginForm" class="panel hidden">
+      <h2>Вход для администратора</h2>
+      <div class="row">
+        <input id="passwordInput" type="password" placeholder="Пароль администратора" autocomplete="off">
+        <button type="submit" class="btn">Войти</button>
+        <button type="button" id="loginCancel" class="btn btn-gray">Отмена</button>
+      </div>
+      <p id="loginError" class="error hidden">Неверный пароль</p>
+    </form>
+
+    <!-- Создание голосования (только админ) -->
+    <form id="createForm" class="panel hidden">
+      <h2>Новое голосование</h2>
+      <label for="pollTitle">Название номинации</label>
+      <input id="pollTitle" type="text" maxlength="80" placeholder="Например: Лучший ютубер года" required>
+
+      <label for="pollOptions">Участники (каждый с новой строки; можно добавить ссылку через |)</label>
+      <textarea id="pollOptions" rows="5" placeholder="Ютубер 1 | https://youtube.com/@channel1&#10;Ютубер 2 | https://youtube.com/@channel2&#10;Ютубер 3" required></textarea>
+
+      <p id="createError" class="error hidden"></p>
+      <button type="submit" class="btn">Создать голосование</button>
+    </form>
+
+    <!-- Статистика -->
+    <section class="stats">
+      <div class="stat"><span id="statUsers" class="stat-num">0</span><span class="stat-label">участников</span></div>
+      <div class="stat"><span id="statVotes" class="stat-num">0</span><span class="stat-label">голосов</span></div>
+      <div class="stat"><span id="statPolls" class="stat-num">0</span><span class="stat-label">номинаций</span></div>
+    </section>
+    <section id="communityInsights" class="insights-grid" aria-live="polite"></section>
+
+    <section class="panel suggestion-panel" id="suggestNominee">
+      <div class="section-heading"><div><span class="section-kicker">ВЛИЯЙ НА СОСТАВ ПРЕМИИ</span><h2>Предложить номинанта</h2><p>Знаешь достойного автора? Предложи его для одной из номинаций.</p></div><span class="section-emoji">✦</span></div>
+      <form id="suggestionForm" class="suggestion-form">
+        <div class="form-grid">
+          <div><label for="suggestionName">Название YouTube-канала</label><input id="suggestionName" maxlength="80" placeholder="Например, CreatorName" required></div>
+          <div><label for="suggestionUrl">Ссылка на канал</label><input id="suggestionUrl" type="url" maxlength="240" placeholder="https://youtube.com/@..." required></div>
+          <div><label for="suggestionPoll">Номинация</label><select id="suggestionPoll" required></select></div>
+          <div><label for="suggestionReason">Почему стоит добавить?</label><input id="suggestionReason" maxlength="220" placeholder="Коротко расскажи о канале"></div>
+        </div>
+        <p id="suggestionMessage" class="form-message" aria-live="polite"></p>
+        <button class="btn" type="submit">Отправить предложение <span>↗</span></button>
+      </form>
+      <div id="suggestionAdmin" class="suggestion-admin hidden"><div class="divider-line"></div><h3>Предложения сообщества <span id="suggestionPendingCount" class="mini-count">0</span></h3><div id="suggestionQueue"></div></div>
+    </section>
+
+    <section id="adminDeadlinePanel" class="panel admin-deadline hidden">
+      <span class="section-kicker">УПРАВЛЕНИЕ ПРЕМИЕЙ</span><h2>Настройки финала</h2><p>Установи дату и время окончания голосования для обратного отсчёта на главной.</p>
+      <form id="deadlineForm" class="deadline-form"><input id="deadlineInput" type="datetime-local"><button class="btn" type="submit">Сохранить дату</button><button id="clearDeadlineBtn" class="btn btn-ghost" type="button">Убрать дату</button></form>
+      <p class="hint">Таймер информирует участников, но не закрывает номинации автоматически. Завершение голосования подтверждает администратор.</p>
+    </section>
+
+    <div class="layout">
+      <section id="pollsList" class="polls"></section>
+
+      <aside class="panel feed-panel">
+        <h2>🟢 Последние голоса</h2>
+        <ul id="feed" class="feed"></ul>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Окно регистрации / входа -->
+  <div id="authModal" class="modal hidden">
+    <div class="modal-box">
+      <button id="authClose" class="modal-close" title="Закрыть">×</button>
+
+      <div class="tabs">
+        <button type="button" id="tabLogin" class="tab active">Вход</button>
+        <button type="button" id="tabRegister" class="tab">Регистрация</button>
+      </div>
+
+      <form id="authForm">
+        <div id="nameField">
+          <label for="authName">Ваше имя (его увидят все)</label>
+          <input id="authName" type="text" maxlength="30" placeholder="Например: Алишер">
+        </div>
+
+        <div id="emailField" class="hidden">
+          <label for="authEmail">Электронная почта</label>
+          <input id="authEmail" type="email" maxlength="180" placeholder="name@example.com" autocomplete="email">
+          <small class="field-hint">Нужна для восстановления доступа к аккаунту.</small>
+        </div>
+
+        <label for="authUsername">Логин</label>
+        <input id="authUsername" type="text" maxlength="20" placeholder="латиница, цифры, _" autocomplete="username">
+
+        <label for="authPassword">Пароль</label>
+        <input id="authPassword" type="password" placeholder="минимум 8 символов" autocomplete="current-password">
+
+        <p id="authError" class="error hidden"></p>
+        <button id="authSubmit" type="submit" class="btn btn-wide">Войти</button>
+        <button id="forgotPasswordBtn" type="button" class="text-button forgot-password">Забыли пароль?</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Восстановление пароля по коду из email -->
+  <div id="resetModal" class="modal hidden">
+    <div class="modal-box reset-box">
+      <button id="resetClose" class="modal-close" title="Закрыть">×</button>
+      <div class="reset-icon">✉</div>
+      <span class="section-kicker">ВОССТАНОВЛЕНИЕ ДОСТУПА</span>
+      <h2>Вернём тебе аккаунт</h2>
+      <p class="reset-description">Укажи почту, которую добавил при регистрации. Мы отправим одноразовый код.</p>
+      <form id="resetRequestForm">
+        <label for="resetEmail">Электронная почта</label>
+        <input id="resetEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
+        <p id="resetRequestMessage" class="form-message" aria-live="polite"></p>
+        <button class="btn btn-wide" type="submit">Отправить код</button>
+      </form>
+      <form id="resetCompleteForm" class="hidden">
+        <label for="resetCode">Код из письма</label>
+        <input id="resetCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>
+        <label for="resetNewPassword">Новый пароль</label>
+        <input id="resetNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Не менее 8 символов" required>
+        <label for="resetConfirmPassword">Повтори новый пароль</label>
+        <input id="resetConfirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Повтори пароль" required>
+        <p id="resetCompleteMessage" class="form-message" aria-live="polite"></p>
+        <button class="btn btn-wide" type="submit">Сохранить новый пароль</button>
+        <button id="resetResendBtn" class="text-button" type="button">Отправить код ещё раз</button>
+      </form>
+      <button id="resetBackBtn" class="text-button reset-back" type="button">← Вернуться ко входу</button>
+    </div>
+  </div>
+
+  <!-- Центр управления администратора -->
+  <section id="adminToolsPanel" class="panel admin-tools hidden">
+    <div class="section-heading"><div><span class="section-kicker">ADMIN CONTROL CENTER</span><h2>Центр управления</h2><p>Инструменты модерации, пользователей и резервного копирования.</p></div><span class="section-emoji">🛡️</span></div>
+    <div class="admin-privilege-grid">
+      <article class="admin-privilege-card"><span>👥</span><strong>Пользователи</strong><small>Роли, блокировки и удаление аккаунтов</small></article>
+      <article class="admin-privilege-card"><span>📣</span><strong>Объявления</strong><small>Уведомление всем участникам</small></article>
+      <article class="admin-privilege-card"><span>💾</span><strong>Резервная копия</strong><small>Скачать данные проекта в JSON</small></article>
+      <article class="admin-privilege-card"><span>🗳️</span><strong>Управление голосами</strong><small>Сбросить результаты всех номинаций</small></article>
+    </div>
+    <div class="admin-tools-section">
+      <h3>📣 Объявление для сообщества</h3>
+      <form id="announcementForm" class="admin-announcement-form">
+        <input id="announcementTitle" maxlength="70" placeholder="Заголовок объявления" required>
+        <textarea id="announcementBody" rows="3" maxlength="500" placeholder="Текст сообщения для всех пользователей" required></textarea>
+        <button class="btn" type="submit">Разослать уведомление</button>
+      </form>
+    </div>
+    <div class="admin-tools-section">
+      <div class="admin-section-heading"><h3>👥 Управление аккаунтами</h3><span id="adminUserCount" class="mini-count">0</span></div>
+      <input id="adminUserSearch" type="search" placeholder="Поиск по имени, логину или почте">
+      <div id="adminUserList" class="admin-user-list"></div>
+    </div>
+    <div class="admin-tools-section admin-danger-zone">
+      <h3>⚠️ Опасные действия</h3>
+      <p>Сброс голосов удалит результаты во всех номинациях в этом браузере. Сначала скачай резервную копию.</p>
+      <div class="admin-danger-actions"><button id="exportDataBtn" type="button" class="btn btn-ghost">Скачать резервную копию</button><button id="resetAllVotesBtn" type="button" class="btn btn-danger">Сбросить все голоса</button></div>
+    </div>
+  </section>
+
+  <!-- Окно профиля -->
+  <div id="profileModal" class="modal hidden">
+    <div class="modal-box profile-box">
+      <button id="profileClose" class="modal-close" title="Закрыть">×</button>
+      <div id="profileContent"></div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>

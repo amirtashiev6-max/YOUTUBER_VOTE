@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YOUTUBER VOTE — результаты</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <span class="logo">📊</span>
+      <h1>YOUTUBER <span class="brand-accent">VOTE</span></h1>
+    </div>
+
+    <div class="header-actions">
+      <a href="hall.html" class="btn btn-ghost">🏆 Зал славы</a>
+      <select id="paletteSelect" class="palette-select" aria-label="Цветовая тема"><option value="violet-green">💜💚 Neon</option><option value="ocean">🌊 Ocean</option><option value="emerald">🌿 Emerald</option><option value="gold">✨ Gold</option></select>
+      <button id="themeBtn" class="icon-btn" title="Сменить светлую/тёмную тему">☀️</button>
+      <a href="index.html" class="btn btn-light">← К голосованию</a>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Общие цифры -->
+    <section class="stats">
+      <div class="stat"><span id="rVotes" class="stat-num">0</span><span class="stat-label">голосов всего</span></div>
+      <div class="stat"><span id="rYoutubers" class="stat-num">0</span><span class="stat-label">ютуберов</span></div>
+      <div class="stat"><span id="rPolls" class="stat-num">0</span><span class="stat-label">номинаций</span></div>
+    </section>
+
+    <!-- Пьедестал: 1, 2, 3 места -->
+    <section class="panel">
+      <h2>🏅 Пьедестал</h2>
+      <div id="podium"></div>
+      <p class="hint">Рейтинг складывается из голосов во всех номинациях. При равенстве голосов выше тот, у кого больше побед в закрытых номинациях.</p>
+    </section>
+
+    <!-- Особые награды -->
+    <section id="highlights" class="highlights"></section>
+
+    <section class="panel ceremony-panel">
+      <div class="section-heading"><div><span class="section-kicker">COMMUNITY AWARDS</span><h2>Церемония итогов</h2><p>Открой результаты завершённых номинаций и посмотри, кого выбрало сообщество.</p></div><span class="section-emoji">🏆</span></div>
+      <div id="closedResults" class="closed-results"></div>
+    </section>
+
+    <!-- Полная таблица -->
+    <section class="panel">
+      <h2>📋 Полный рейтинг</h2>
+      <div id="table"></div>
+    </section>
+  </main>
+
+  <script src="js/rating.js"></script>
+</body>
+</html>
